@@ -8,6 +8,12 @@ PS5 主界面性能监控 HUD：中文界面，12 项实时数据，网页里直
 
 ---
 
+![PS5加加 HUD 预览](docs/preview.jpg)
+
+![HUD 细节：绿 / 黄 / 红三档](docs/preview-detail.png)
+
+---
+
 ## 功能
 
 - **12 项监控**：FPS、CPU / GPU / 固态温度、CPU 负载、主频、显频、内存、显存、风扇、功耗、时间
@@ -54,6 +60,28 @@ PS5 主界面性能监控 HUD：中文界面，12 项实时数据，网页里直
 PS5加加_v4.15.elf  935,712 字节
 md5  477ceaa43a8fe10d65eb8de89f3fcade
 ```
+
+## 源码 / 实现
+
+上游 C++ 工程不在本仓库（原始项目 [smoxa/ps5-new-overlay](https://github.com/smoxa/ps5-new-overlay) 只发布 ELF）。
+所以这里的「源码」= **网页面板源码 + 二进制补丁脚本**，它们合起来能完整复现 v4.15：
+
+| 路径 | 内容 |
+| --- | --- |
+| [`webui/index.html`](webui/index.html) | 网页面板 v4.15 源码（含指标定义、三档阈值 `RULES`、预览渲染、配置读写），改完替换 ELF 里对应片段即可 |
+| [`tools/`](tools/) | 逆向 / 补丁脚本：内嵌 ELF 解析、带注解的反汇编、显存颜色修复、v4.15 全量构建、假值测试、预览图渲染 |
+| [`docs/NOTES_vram_color.md`](docs/NOTES_vram_color.md) | 踩坑笔记：显存颜色链路、`OverlayConfig` 字段偏移、metric type 对照、配置文件生成路径 |
+
+构建方式：
+
+```bash
+pip install capstone keystone-engine pyelftools pillow
+python tools/build_v1021.py          # 生成 PS5加加_v4.15.elf
+python tools/build_v1021.py --inject # 直接推到主机 9021
+```
+
+> ELF 是「外层 loader + `0x1ADF0` 处内嵌插件 ELF」的双层结构，脚本里所有地址都是内嵌 ELF 的 VA，
+> 细节见 [tools/README.md](tools/README.md)。
 
 ## 致谢
 

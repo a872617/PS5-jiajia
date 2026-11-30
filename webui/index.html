@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PS5 加加</title>
+<style>
+:root{
+  --bg:#0a0a0c; --card:#141416; --card2:#1b1b1f; --line:rgba(255,255,255,.08);
+  --txt:#f4f4f5; --dim:#8c8c96; --red:#ff4d4d; --red2:#e53935; --red3:#d32f2f;
+  --green:#00e676; --blue:#0070d1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--txt);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Roboto,sans-serif;
+  display:flex;justify-content:center;padding:0 0 112px;-webkit-tap-highlight-color:transparent}
+.wrap{width:100%;max-width:1040px;padding:22px 20px 0}
+
+/* ---------- 顶部 ---------- */
+.hero{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.hero .logo{width:52px;height:52px;flex:none;filter:drop-shadow(0 6px 16px rgba(229,57,53,.4))}
+.hero h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.hero p{color:var(--dim);font-size:12.5px;margin-top:2px}
+.pill{margin-left:auto;background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.35);color:#ff8a8a;
+  padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.pill .d{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ch b{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.ch b i{width:8px;height:8px;border-radius:2px;background:var(--red);display:inline-block}
+.ch span{font-size:12px;color:var(--dim)}
+.ghostbtn{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--dim);
+  font-size:11.5px;font-weight:650;padding:5px 10px;border-radius:8px;cursor:pointer;font-family:inherit}
+.ghostbtn:active{background:rgba(255,255,255,.12);color:var(--txt)}
+
+/* ---------- 预览 ---------- */
+.screen{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;
+  background:radial-gradient(90% 120% at 50% 0%,#15151a,#08080a 70%);border:1px solid var(--line);
+  box-shadow:inset 0 0 50px rgba(0,0,0,.8)}
+.screen .bg-art{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.screen .g{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.06);
+  font-size:26px;font-weight:900;letter-spacing:5px;pointer-events:none}
+.bar{position:absolute;left:0;top:0;display:flex;align-items:center;white-space:nowrap;overflow:hidden;
+  transition:width .2s ease,height .2s ease,top .2s ease,bottom .2s ease,left .2s ease}
+.bar .m{display:inline-flex;align-items:center;gap:5px;font-weight:800}
+.bar .m .v{color:#fff}
+.bar .sep{color:rgba(255,255,255,.3);margin:0 7px}
+
+/* ---------- 指标磁贴 ---------- */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:1024px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}}
+.tile{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;position:relative}
+.tile .swatch{position:relative;width:40px;height:40px;flex:none;border-radius:12px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.18);cursor:pointer}
+.tile .swatch input[type=color]{position:absolute;inset:-8px;width:56px;height:56px;opacity:0;cursor:pointer;border:0;padding:0}
+.tile .info{min-width:0;flex:1}
+.tile .n{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .d{font-size:10.5px;color:var(--dim);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .hex{width:78px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:6px;
+  color:var(--txt);font:10.5px ui-monospace,monospace;padding:2px 5px;margin-top:3px;text-transform:uppercase}
+.tile .hex:focus{outline:none;border-color:var(--red)}
+.tile .ctl{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+.mini{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);
+  color:var(--dim);font-size:10px;cursor:pointer;line-height:1}
+.mini:disabled{opacity:.25;cursor:not-allowed}
+.mini:active:not(:disabled){background:var(--red2);color:#fff}
+.sw{position:relative;width:42px;height:24px;flex:none;display:inline-block}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:#2b2b31;border-radius:999px;transition:.15s;cursor:pointer}
+.sw i:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked + i{background:var(--red2)}
+.sw input:checked + i:before{transform:translateX(18px)}
+
+/* ---------- 控件 ---------- */
+.f{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.f:last-child{margin-bottom:0}
+.fl{display:flex;justify-content:space-between;font-size:13.5px;font-weight:550;gap:10px}
+.fv{color:var(--red);font-family:ui-monospace,monospace;font-weight:700;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:6px;background:#26262b;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+  background:#fff;border:4px solid var(--red2);cursor:pointer;box-shadow:0 3px 12px rgba(229,57,53,.5)}
+.seg{display:flex;background:#0f0f12;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;background:none;border:0;color:var(--dim);padding:11px 6px;border-radius:9px;
+  font-size:14px;font-weight:650;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--red2);color:#fff}
+.colorrow{display:flex;gap:10px;align-items:center}
+.colorrow .dotc{position:relative;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);flex:none;overflow:hidden}
+.colorrow .dotc input[type=color]{position:absolute;inset:-10px;width:64px;height:64px;opacity:0;border:0;padding:0;cursor:pointer}
+.colorrow input.hex2{flex:1;background:#0f0f12;border:1px solid var(--line);color:var(--txt);
+  padding:12px;border-radius:12px;font:13px ui-monospace,monospace;text-transform:uppercase}
+
+/* ---------- 卸载 ---------- */
+.danger{background:linear-gradient(180deg,#1d1114,#141416);border-color:rgba(255,77,77,.3)}
+.dbtn{width:100%;padding:15px;border-radius:14px;background:rgba(255,77,77,.12);
+  border:1px solid rgba(255,77,77,.45);color:#ff8a8a;font-size:15px;font-weight:750;cursor:pointer;font-family:inherit}
+.dbtn:active{background:rgba(255,77,77,.2)}
+
+/* ---------- 底部 ---------- */
+footer{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;
+  padding:14px 18px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(10,10,12,0),rgba(10,10,12,.94) 45%);backdrop-filter:blur(10px);z-index:50}
+.acts{width:100%;max-width:1040px;display:flex;gap:10px}
+.save{flex:2;padding:17px;border-radius:16px;border:0;background:linear-gradient(180deg,#ff5c5c,#d32f2f);
+  color:#fff;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 10px 28px rgba(211,47,47,.4);font-family:inherit}
+.save:disabled{opacity:.7}
+.reset{flex:1;padding:17px;border-radius:16px;background:rgba(255,255,255,.06);
+  border:1px solid var(--line);color:var(--dim);font-size:15px;font-weight:650;cursor:pointer;font-family:inherit}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(16px);opacity:0;
+  background:#fff;color:#111;font-weight:750;font-size:14px;padding:12px 22px;border-radius:999px;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);pointer-events:none;transition:.25s;z-index:99;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.ver{font-size:12px;font-weight:600;color:#878787;border:1px solid #3a3a3a;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <svg class="logo" viewBox="0 0 64 64" aria-label="PS5 加加">
+      <rect width="64" height="64" rx="14" fill="#e53935"/>
+      <path d="M0 52 L54 64 L0 64 Z" fill="#ffffff" opacity="0.05"/>
+      <g transform="translate(6,20) skewX(-7.4)" fill="#e8e8e8" fill-rule="evenodd">
+        <path d="M0 0 H22.5 L26 3.5 V15 H5 V23 H0 Z M5 5 H21 V10 H5 Z"/>
+      </g>
+      <path fill="#e8e8e8" d="M42.32 28.80 L46.12 28.80 L44.82 32.80 L49.77 32.80 L48.53 36.60 L43.58 36.60 L42.28 40.60 L38.48 40.60 L39.78 36.60 L34.83 36.60 L36.07 32.80 L41.02 32.80 Z"/>
+      <path fill="#ffc61e" d="M60.76 26.20 L65.16 26.20 L63.39 32.80 L69.99 32.80 L68.81 37.20 L62.21 37.20 L60.44 43.80 L56.04 43.80 L57.81 37.20 L51.21 37.20 L52.39 32.80 L58.99 32.80 Z"/>
+    </svg>
+    <div><h1>PS5 加加 <span class="ver" id="verTag">v4.14</span></h1><p>By 鱼加面汉化 修改 · 性能监控面板</p></div>
+    <div class="pill"><span class="d"></span><span id="statusText">已连接</span></div>
+  </div>
+
+  <!-- 预览 -->
+  <div class="card">
+    <div class="ch"><b><i></i>屏幕预览</b>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="ghostbtn" id="btnBgPick">换壁纸</button>
+        <button class="ghostbtn" id="btnBgClear">清除</button>
+      </div>
+    </div>
+    <input type="file" id="bgFile" accept="image/*" style="display:none">
+    <div class="screen" id="previewContainer">
+      <svg class="bg-art" id="bgArt" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="wpBeam" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#ff4d4d" stop-opacity="0"/>
+            <stop offset="45%" stop-color="#e53935" stop-opacity="0.55"/>
+            <stop offset="70%" stop-color="#ff7a6e" stop-opacity="0.35"/>
+            <stop offset="1" stop-color="#ff4d4d" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="wpBlur"><feGaussianBlur stdDeviation="28"/></filter>
+        </defs>
+        <rect width="1920" height="1080" fill="#08080a"/>
+        <path d="M-40 980 L980 540 L1960 700 L1960 1080 L-40 1080 Z" fill="url(#wpBeam)" filter="url(#wpBlur)"/>
+        <path d="M-40 940 L1000 470 L1960 640" stroke="#ff5c5c" stroke-opacity="0.35" stroke-width="2" fill="none"/>
+        <g transform="translate(150,360) scale(8.2)" opacity="0.96">
+          <g fill="#e8e8e8" fill-rule="evenodd">
+            <path transform="translate(6,20) skewX(-7.4)" d="M0 0 H22.5 L26 3.5 V15 H5 V23 H0 Z M5 5 H21 V10 H5 Z"/>
+            <path d="M42.32 28.80 L46.12 28.80 L44.82 32.80 L49.77 32.80 L48.53 36.60 L43.58 36.60 L42.28 40.60 L38.48 40.60 L39.78 36.60 L34.83 36.60 L36.07 32.80 L41.02 32.80 Z"/>
+          </g>
+          <path fill="#ffc61e" d="M60.76 26.20 L65.16 26.20 L63.39 32.80 L69.99 32.80 L68.81 37.20 L62.21 37.20 L60.44 43.80 L56.04 43.80 L57.81 37.20 L51.21 37.20 L52.39 32.80 L58.99 32.80 Z"/>
+        </g>
+        <text x="156" y="782" fill="#8c8c96" fill-opacity="0.75" font-family="ui-monospace,monospace" font-size="24" letter-spacing="8">PS5 加加 · OVERLAY</text>
+      </svg>
+      <div class="g" id="screenGhost">PLAYSTATION 5</div>
+      <div class="bar" id="previewBar"></div>
+    </div>
+  </div>
+
+  <!-- 指标 -->
+  <div class="card">
+    <div class="ch"><b><i></i>遥测指标</b><span id="metricCount">8 项启用</span></div>
+    <div class="tiles" id="metricsList"></div>
+  </div>
+
+  <!-- 位置 -->
+  <div class="card">
+    <div class="ch"><b><i></i>位置</b><span>拖动即预览</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+      <div class="f" style="margin:0">
+        <div class="fl">垂直</div>
+        <div class="seg" id="posVSegment">
+          <button type="button" data-val="0">顶部</button>
+          <button type="button" data-val="1">底部</button>
+        </div>
+      </div>
+      <div class="f" style="margin:0">
+        <div class="fl">水平</div>
+        <div class="seg" id="posHSegment">
+          <button type="button" data-val="0">左</button>
+          <button type="button" data-val="1">中</button>
+          <button type="button" data-val="2">右</button>
+        </div>
+      </div>
+    </div>
+    <div class="f">
+      <div class="fl"><span>偏移 X</span><span class="fv" id="valOffsetX">12 px</span></div>
+      <input type="range" id="inputOffsetX" min="0" max="400" step="4" value="12">
+    </div>
+    <div class="f">
+      <div class="fl"><span>偏移 Y</span><span class="fv" id="valOffsetY">0 px</span></div>
+      <input type="range" id="inputOffsetY" min="0" max="200" step="2" value="0">
+    </div>
+  </div>
+
+  <!-- 外观 -->
+  <div class="card">
+    <div class="ch"><b><i></i>外观</b></div>
+    <div class="f">
+      <div class="fl"><span>字体大小</span><span class="fv" id="valFontSize">13 pt</span></div>
+      <input type="range" id="inputFontSize" min="12" max="32" step="1" value="13">
+    </div>
+    <div class="f">
+      <div class="fl"><span>背景条高度</span><span class="fv" id="valBarHeight">24 px</span></div>
+      <input type="range" id="inputBarHeight" min="24" max="56" step="2" value="24">
+    </div>
+    <div class="f">
+      <div class="fl"><span>背景条宽度</span><span class="fv" id="valBarWidth">780 px</span></div>
+      <input type="range" id="inputBarWidth" min="300" max="1600" step="10" value="780">
+    </div>
+    <div class="f">
+      <div class="fl"><span>背景透明度</span><span class="fv" id="valBgOpacity">60%</span></div>
+      <input type="range" id="inputBgOpacity" min="0" max="100" step="5" value="60">
+    </div>
+    <div class="f">
+      <div class="fl">背景颜色</div>
+      <div class="colorrow">
+        <span class="dotc" id="bgSwatch" style="background:#000000">
+          <input type="color" id="inputBgColor" value="#000000">
+        </span>
+        <input type="text" class="hex2" id="inputBgColorHex" value="#000000" maxlength="7">
+        <label class="sw"><input type="checkbox" id="inputBgVisible" checked><i></i></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卸载 -->
+  <div class="card danger">
+    <div class="ch"><b style="color:#ff8a8a"><i style="background:#ff4d4d"></i>结束叠加层</b><span>释放端口</span></div>
+    <p style="color:var(--dim);font-size:13px;line-height:1.6;margin-bottom:14px">
+      从内存卸载模块并释放网络端口，之后可直接发送新版本 ELF，无需重启主机。</p>
+    <button class="dbtn" id="btnUnload">从内存卸载 SceShellUI</button>
+  </div>
+</div>
+
+<footer><div class="acts">
+  <button class="save" id="btnSave">保存并应用</button>
+  <button class="reset" id="btnReset">默认</button>
+</div></footer>
+
+<div class="toast" id="toast">设置已成功应用！</div>
+
+<script>
+const METRIC_DEFS = {
+  fps:  { name: 'FPS',  desc: '帧率' },
+  cpu:  { name: 'CPU',  desc: '温度' },
+  load: { name: '负载', desc: 'CPU 占用' },
+  cclk: { name: '主频', desc: 'CPU 时钟' },
+  gpu:  { name: 'GPU',  desc: '温度' },
+  gclk: { name: '显频', desc: 'GPU 时钟' },
+  ram:  { name: '内存', desc: '系统内存' },
+  vram: { name: '显存', desc: 'VRAM' },
+  ssd:  { name: '固态', desc: 'M.2 温度' },
+  fan:  { name: '风扇', desc: '转速' },
+  pwr:  { name: '功耗', desc: '整机' },
+  ip:   { name: '时间', desc: 'UTC+8' }
+};
+/* ---------- 数值演示 & 范围配色（离散三档，不做渐变） ---------- */
+const COLOR_OK = '#18F218', COLOR_WARN = '#E6D200', COLOR_BAD = '#FF0000', COLOR_HZ = '#33E0FF', COLOR_FAN = '#0091FF';
+
+// 固定颜色的数值：频率类（主频/显频/风扇 RPM）用蓝，时间与内存类用白
+const VALUE_COLORS = { cclk: COLOR_HZ, gclk: COLOR_HZ, fan: COLOR_FAN,
+                       ip: '#FFFFFF' };
+
+// good / warn 是两个分界值；higherBetter=true 表示越大越好（FPS）
+// 想改阈值只动这张表：FPS <18 红、18~25 黄、>=25 绿
+const RULES = {
+  fps:  { good: 25, warn: 17, higherBetter: true },
+  cpu:  { good: 65, warn: 78 },
+  load: { good: 49, warn: 79 },
+  gpu:  { good: 65, warn: 78 },
+  ram:  { good: 8, warn: 12 },       // 已用 GB（16G 总量）
+  vram: { good: 2, warn: 1, higherBetter: true },  // 剩余 GB（总量 2.3G）
+  ssd:  { good: 65, warn: 78 }
+};
+
+// 预览用的模拟数值：慢速正弦 + 噪声，营造“负载起伏”的观感（真实 HUD 由固件刷新）
+const demoState = {
+  fps: 34, cpu: 70, load: 55, cclk: 3500, gpu: 72, gclk: 2233,
+  ram: 45, vram: 38, ssd: 58, fan: 55, pwr: 190
+};
+const DEMO_T0 = Date.now();
+
+function nowString() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function ramUsedG(n) { return n / 100 * 16; }
+function vramFreeG(n) { return 2.3 * (1 - n / 100); }
+
+function fmtMetric(k, n) {
+  if (k === 'ram') return ramUsedG(n).toFixed(1) + 'G/16G';
+  if (k === 'vram') return vramFreeG(n).toFixed(1) + 'G/2.3G';
+  if (k === 'cpu' || k === 'gpu' || k === 'ssd') return Math.round(n) + '°C';
+  if (k === 'load' || k === 'fan') return Math.round(n) + '%';
+  if (k === 'pwr') return Math.round(n) + ' W';
+  if (k === 'cclk' || k === 'gclk') return Math.round(n) + ' MHz';
+  if (k === 'fps') return String(Math.round(n));
+  return '';
+}
+
+function rangeColor(k, n) {
+  const r = RULES[k];
+  if (!r || typeof n !== 'number') return null;
+  if (k === 'ram') n = ramUsedG(n);
+  if (k === 'vram') n = vramFreeG(n);
+  if (r.higherBetter) {
+    if (n >= r.good) return COLOR_OK;
+    if (n >= r.warn) return COLOR_WARN;
+    return COLOR_BAD;
+  }
+  if (n <= r.good) return COLOR_OK;
+  if (n <= r.warn) return COLOR_WARN;
+  return COLOR_BAD;
+}
+const DEFAULT_CONFIG = {
+  enabled: true, pos_v: 0, pos_h: 1, offset_x: 12, offset_y: 0,
+  font_size: 13, bar_height: 24, bar_width: 780,
+  bg_visible: true, bg_color: '#000000', bg_opacity: 0.60,
+  order: ['fps','cpu','load','cclk','gpu','gclk','ram','vram','ssd','fan','pwr','ip'],
+  metrics: {
+    fps:{enabled:true,color:'#FFEB3B'}, cpu:{enabled:true,color:'#66FF66'},
+    load:{enabled:true,color:'#FFA726'}, cclk:{enabled:false,color:'#80D8FF'},
+    gpu:{enabled:true,color:'#B366FF'}, gclk:{enabled:false,color:'#EA80FC'},
+    ram:{enabled:true,color:'#FFB34D'}, vram:{enabled:true,color:'#E040FB'},
+    ssd:{enabled:true,color:'#D4FF00'}, fan:{enabled:true,color:'#33E0FF'},
+    pwr:{enabled:false,color:'#FF5252'}, ip:{enabled:true,color:'#76FF03'}
+  }
+};
+const LS_BAR_WIDTH = 'kus_bar_width';
+let currentConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+
+function loadLocalWidth() {
+  try {
+    const v = parseInt(localStorage.getItem(LS_BAR_WIDTH) || '780', 10);
+    return isNaN(v) ? 780 : Math.max(300, Math.min(1600, v));
+  } catch (e) { return 780; }
+}
+function saveLocalWidth(v) { try { localStorage.setItem(LS_BAR_WIDTH, String(v)); } catch (e) {} }
+currentConfig.bar_width = loadLocalWidth();
+
+function renderMetricsList() {
+  const box = document.getElementById('metricsList');
+  box.innerHTML = '';
+  currentConfig.order.forEach((key, idx) => {
+    const def = METRIC_DEFS[key] || { name: key, desc: '' };
+    const m = currentConfig.metrics[key] || { enabled: true, color: '#FFFFFF' };
+    const el = document.createElement('div');
+    el.className = 'tile';
+    el.innerHTML = `
+      <label class="swatch" style="background:${m.color}">
+        <input type="color" data-key="${key}" value="${m.color}">
+      </label>
+      <div class="info">
+        <div class="n">${def.name}</div>
+        <div class="d">${def.desc}</div>
+        <input class="hex" data-key="${key}" value="${m.color.toUpperCase()}" maxlength="7">
+      </div>
+      <div class="ctl">
+        <button class="mini" data-dir="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>▲</button>
+        <button class="mini" data-dir="down" data-idx="${idx}" ${idx === currentConfig.order.length - 1 ? 'disabled' : ''}>▼</button>
+        <label class="sw"><input type="checkbox" data-key="${key}" ${m.enabled ? 'checked' : ''}><i></i></label>
+      </div>`;
+    box.appendChild(el);
+  });
+
+  box.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', e => {
+      currentConfig.metrics[e.target.dataset.key].enabled = e.target.checked;
+      updatePreview(); updateCount();
+    });
+  });
+  box.querySelectorAll('input[type=color]').forEach(cp => {
+    cp.addEventListener('input', e => {
+      const k = e.target.dataset.key;
+      const hex = e.target.value.toUpperCase();
+      currentConfig.metrics[k].color = hex;
+      e.target.closest('.tile').querySelector('.swatch').style.background = hex;
+      e.target.closest('.tile').querySelector('.hex').value = hex;
+      updatePreview();
+    });
+  });
+  box.querySelectorAll('.hex').forEach(inp => {
+    inp.addEventListener('change', e => {
+      const k = e.target.dataset.key;
+      let v = e.target.value.trim();
+      if (!v.startsWith('#')) v = '#' + v;
+      if (/^#[0-9A-Fa-f]{6}$/.test(v)) {
+        v = v.toUpperCase();
+        currentConfig.metrics[k].color = v;
+        const tile = e.target.closest('.tile');
+        tile.querySelector('.swatch').style.background = v;
+        tile.querySelector('input[type=color]').value = v;
+        e.target.value = v;
+        updatePreview();
+      } else { e.target.value = currentConfig.metrics[k].color; }
+    });
+  });
+  box.querySelectorAll('.mini').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const dir = e.currentTarget.dataset.dir;
+      const i = parseInt(e.currentTarget.dataset.idx, 10);
+      const j = dir === 'up' ? i - 1 : i + 1;
+      if (j >= 0 && j < currentConfig.order.length) {
+        const o = currentConfig.order;
+        [o[i], o[j]] = [o[j], o[i]];
+        renderMetricsList(); updatePreview();
+      }
+    });
+  });
+  updateCount();
+}
+
+function updateCount() {
+  const n = currentConfig.order.filter(k => currentConfig.metrics[k].enabled).length;
+  document.getElementById('metricCount').textContent = n + ' 项启用';
+}
+
+function updatePreview() {
+  const bar = document.getElementById('previewBar');
+  const box = document.getElementById('previewContainer');
+  const pw = box.clientWidth || 1;
+  const scale = pw / 1920;
+
+  const r = parseInt(currentConfig.bg_color.slice(1, 3), 16) || 0;
+  const g = parseInt(currentConfig.bg_color.slice(3, 5), 16) || 0;
+  const b = parseInt(currentConfig.bg_color.slice(5, 7), 16) || 0;
+  bar.style.backgroundColor = currentConfig.bg_visible
+    ? `rgba(${r},${g},${b},${currentConfig.bg_opacity})` : 'transparent';
+
+  bar.style.height = Math.max(10, currentConfig.bar_height * scale) + 'px';
+  const baseFont = Math.max(5, currentConfig.font_size * scale);
+  bar.style.fontSize = baseFont + 'px';
+
+  // 先按内容自然宽度渲染，量出真实宽度后再决定是否缩字号
+  bar.style.width = 'max-content';
+  bar.style.left = '0px';
+  bar.style.justifyContent = 'flex-start';
+  bar.innerHTML = '';
+  const items = currentConfig.order.filter(k => currentConfig.metrics[k].enabled);
+  items.forEach((k, i) => {
+    const d = METRIC_DEFS[k] || { name: k };
+    const s = document.createElement('span');
+    s.className = 'm';
+    // 参考真实 HUD：标题一律白色；数值按类型/范围上色
+    const num = demoState[k];
+    const vc = VALUE_COLORS[k] || rangeColor(k, num) || '#FFFFFF';
+    s.style.color = '#FFFFFF';
+    // 真实 HUD 用空格分隔，没有竖线
+    s.style.marginRight = (i < items.length - 1) ? '0.9em' : '0';
+    const val = (k === 'ip') ? nowString() : (typeof num === 'number' ? fmtMetric(k, num) : '');
+    s.innerHTML = `${d.name}<span class="v" style="color:${vc}">${val}</span>`;
+    bar.appendChild(s);
+  });
+
+  const natW = bar.getBoundingClientRect().width || 0;
+  const w = Math.min(currentConfig.bar_width * scale, pw);
+  if (natW > w && natW > 0) {
+    bar.style.fontSize = Math.max(6.5, baseFont * w / natW * 0.97) + 'px';
+  }
+
+  const off = Math.min(currentConfig.offset_x * scale, pw / 2);
+  bar.style.width = w + 'px';
+  bar.style.top = currentConfig.pos_v === 1 ? 'auto' : (currentConfig.offset_y * scale) + 'px';
+  bar.style.bottom = currentConfig.pos_v === 1 ? (currentConfig.offset_y * scale) + 'px' : 'auto';
+  if (currentConfig.pos_h === 1) { bar.style.left = ((pw - w) / 2) + 'px'; bar.style.justifyContent = 'center'; }
+  else if (currentConfig.pos_h === 2) { bar.style.left = Math.max(0, pw - w - off) + 'px'; bar.style.justifyContent = 'flex-end'; }
+  else { bar.style.left = off + 'px'; bar.style.justifyContent = 'flex-start'; }
+}
+
+function syncInputsFromConfig() {
+  document.querySelectorAll('#posVSegment button').forEach(b =>
+    b.classList.toggle('on', parseInt(b.dataset.val, 10) === currentConfig.pos_v));
+  document.querySelectorAll('#posHSegment button').forEach(b =>
+    b.classList.toggle('on', parseInt(b.dataset.val, 10) === currentConfig.pos_h));
+  const set = (id, v) => { document.getElementById(id).value = v; };
+  set('inputOffsetX', currentConfig.offset_x);
+  set('inputOffsetY', currentConfig.offset_y);
+  set('inputFontSize', currentConfig.font_size);
+  set('inputBarHeight', currentConfig.bar_height);
+  set('inputBarWidth', currentConfig.bar_width);
+  set('inputBgOpacity', Math.round(currentConfig.bg_opacity * 100));
+  document.getElementById('valOffsetX').textContent = currentConfig.offset_x + ' px';
+  document.getElementById('valOffsetY').textContent = currentConfig.offset_y + ' px';
+  document.getElementById('valFontSize').textContent = currentConfig.font_size + ' pt';
+  document.getElementById('valBarHeight').textContent = currentConfig.bar_height + ' px';
+  document.getElementById('valBarWidth').textContent = currentConfig.bar_width + ' px';
+  document.getElementById('valBgOpacity').textContent = Math.round(currentConfig.bg_opacity * 100) + '%';
+  set('inputBgColor', currentConfig.bg_color);
+  set('inputBgColorHex', currentConfig.bg_color.toUpperCase());
+  document.getElementById('bgSwatch').style.background = currentConfig.bg_color;
+  document.getElementById('inputBgVisible').checked = currentConfig.bg_visible;
+  renderMetricsList();
+  updatePreview();
+}
+
+function bindControls() {
+  document.querySelectorAll('#posVSegment button').forEach(b => b.addEventListener('click', () => {
+    currentConfig.pos_v = parseInt(b.dataset.val, 10); syncInputsFromConfig();
+  }));
+  document.querySelectorAll('#posHSegment button').forEach(b => b.addEventListener('click', () => {
+    currentConfig.pos_h = parseInt(b.dataset.val, 10); syncInputsFromConfig();
+  }));
+  const bindRange = (id, key, fmt, valId) => {
+    document.getElementById(id).addEventListener('input', e => {
+      currentConfig[key] = parseFloat(e.target.value);
+      document.getElementById(valId).textContent = fmt(currentConfig[key]);
+      updatePreview();
+    });
+  };
+  bindRange('inputOffsetX', 'offset_x', v => v + ' px', 'valOffsetX');
+  bindRange('inputOffsetY', 'offset_y', v => v + ' px', 'valOffsetY');
+  bindRange('inputFontSize', 'font_size', v => v + ' pt', 'valFontSize');
+  bindRange('inputBarHeight', 'bar_height', v => v + ' px', 'valBarHeight');
+  bindRange('inputBarWidth', 'bar_width', v => v + ' px', 'valBarWidth');
+  bindRange('inputBgOpacity', 'bg_opacity', () => Math.round(currentConfig.bg_opacity * 100) + '%', 'valBgOpacity');
+  document.getElementById('inputBgOpacity').addEventListener('input', e => {
+    currentConfig.bg_opacity = parseFloat(e.target.value) / 100;
+    document.getElementById('valBgOpacity').textContent = e.target.value + '%';
+    updatePreview();
+  });
+  document.getElementById('inputBarWidth').addEventListener('input', () => saveLocalWidth(currentConfig.bar_width));
+
+  document.getElementById('inputBgColor').addEventListener('input', e => {
+    currentConfig.bg_color = e.target.value.toUpperCase();
+    document.getElementById('bgSwatch').style.background = currentConfig.bg_color;
+    document.getElementById('inputBgColorHex').value = currentConfig.bg_color;
+    updatePreview();
+  });
+  document.getElementById('inputBgColorHex').addEventListener('input', e => {
+    let v = e.target.value.trim();
+    if (!v.startsWith('#')) v = '#' + v;
+    if (/^#[0-9A-Fa-f]{6}$/.test(v)) {
+      currentConfig.bg_color = v.toUpperCase();
+      document.getElementById('bgSwatch').style.background = currentConfig.bg_color;
+      document.getElementById('inputBgColor').value = v;
+      updatePreview();
+    }
+  });
+  document.getElementById('inputBgVisible').addEventListener('change', e => {
+    currentConfig.bg_visible = e.target.checked; updatePreview();
+  });
+  window.addEventListener('resize', updatePreview);
+  document.getElementById('btnSave').addEventListener('click', saveConfigToServer);
+  document.getElementById('btnReset').addEventListener('click', resetConfig);
+  document.getElementById('btnUnload').addEventListener('click', unloadOverlay);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+async function loadConfigFromServer() {
+  try {
+    const res = await fetch('/api/config');
+    if (res.ok) {
+      const data = await res.json();
+      const w = currentConfig.bar_width || loadLocalWidth();
+      currentConfig = Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)), data);
+      currentConfig.bar_width = (data.bar_width !== undefined) ? data.bar_width : w;
+      saveLocalWidth(currentConfig.bar_width);
+      document.getElementById('statusText').textContent = '已连接';
+    }
+  } catch (err) {
+    document.getElementById('statusText').textContent = '预览模式';
+  }
+  syncInputsFromConfig();
+}
+
+const SAVE_COOLDOWN_MS = 1500;
+let lastSaveAt = 0, saving = false;
+
+async function saveConfigToServer() {
+  const btn = document.getElementById('btnSave');
+  if (saving) return;
+  if (Date.now() - lastSaveAt < SAVE_COOLDOWN_MS) { showToast('稍等，HUD 正在重建'); return; }
+  lastSaveAt = Date.now(); saving = true;
+  btn.disabled = true; btn.textContent = '保存中…';
+  try {
+    const res = await fetch('/api/config', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(currentConfig)
+    });
+    showToast(res.ok ? '已应用到 PS5' : ('保存失败：' + res.status));
+  } catch (e) { showToast('网络错误'); }
+  finally {
+    setTimeout(() => { saving = false; btn.disabled = false; btn.textContent = '保存并应用'; }, 1200);
+  }
+}
+
+async function resetConfig() {
+  if (saving) return;
+  if (Date.now() - lastSaveAt < SAVE_COOLDOWN_MS) { showToast('稍等，HUD 正在重建'); return; }
+  if (!confirm('恢复所有叠加层设置为默认？')) return;
+  lastSaveAt = Date.now();
+  try {
+    const res = await fetch('/api/reset', { method: 'POST' });
+    if (res.ok) { await loadConfigFromServer(); showToast('已恢复默认'); return; }
+  } catch (e) {}
+  currentConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  saveLocalWidth(780);
+  syncInputsFromConfig();
+  showToast('已恢复默认');
+}
+
+async function unloadOverlay() {
+  if (!confirm('确定结束并从内存卸载叠加层吗？\n\nHUD 会消失，端口会释放，之后可发送新版本 ELF。')) return;
+  const btn = document.getElementById('btnUnload');
+  btn.disabled = true; btn.textContent = '卸载中…';
+  try {
+    await fetch('/api/unload', { method: 'POST' });
+    showToast('已卸载');
+    setTimeout(() => {
+      document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;color:#fff;text-align:center;padding:24px;font-family:sans-serif;background:#0a0a0c">' +
+        '<div><div style="font-size:44px;margin-bottom:14px">🛑</div>' +
+        '<h2 style="margin-bottom:10px">叠加层已卸载</h2>' +
+        '<p style="color:#8c8c96;max-width:520px;line-height:1.6">内存已清理、端口已释放，可以发送新版本 ELF 了。</p></div></div>';
+    }, 900);
+  } catch (e) { showToast('卸载请求已发送'); }
+}
+
+/* ---------- 预览壁纸 ---------- */
+const LS_BG = 'kus_preview_bg';
+// 内嵌的 PS5 主页背景（bg_hub_default.dds 转换而来，1600x900 JPEG）
+const BUILTIN_BG = '';
+
+function applyPreviewBg(url) {
+  const box = document.getElementById('previewContainer');
+  const art = document.getElementById('bgArt');
+  const ghost = document.getElementById('screenGhost');
+  if (url) {
+    box.style.backgroundImage = `url("${url}")`;
+    box.style.backgroundSize = 'cover';
+    box.style.backgroundPosition = 'center';
+    if (art) art.style.display = 'none';
+  } else {
+    box.style.backgroundImage = '';
+    if (art) art.style.display = '';
+  }
+  if (ghost) ghost.style.display = 'none';
+}
+
+function currentBg() {
+  try { return localStorage.getItem(LS_BG) || BUILTIN_BG; } catch (e) { return BUILTIN_BG; }
+}
+
+function initPreviewBg() {
+  applyPreviewBg(currentBg());
+
+  document.getElementById('btnBgPick').addEventListener('click', () => {
+    document.getElementById('bgFile').click();
+  });
+  document.getElementById('btnBgClear').addEventListener('click', () => {
+    try { localStorage.removeItem(LS_BG); } catch (e) {}
+    applyPreviewBg(BUILTIN_BG);
+    showToast('已恢复默认壁纸');
+  });
+  document.getElementById('bgFile').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    const objUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      const maxW = 1600;
+      const s = Math.min(1, maxW / img.width);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * s));
+      c.height = Math.max(1, Math.round(img.height * s));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      let dataUrl = null;
+      try { dataUrl = c.toDataURL('image/jpeg', 0.85); } catch (err) {}
+      URL.revokeObjectURL(objUrl);
+      if (!dataUrl) { showToast('这张图读不了'); return; }
+      if (dataUrl.length > 3.5 * 1024 * 1024) { showToast('图片太大，换小一点的'); return; }
+      try { localStorage.setItem(LS_BG, dataUrl); } catch (err) { showToast('浏览器存不下，仅本次生效'); }
+      applyPreviewBg(dataUrl);
+      showToast('壁纸已更新');
+    };
+    img.onerror = () => { URL.revokeObjectURL(objUrl); showToast('图片格式不支持'); };
+    img.src = objUrl;
+  });
+}
+
+/* 模拟“负载起伏”：慢速正弦 + 噪声，每秒刷新（仅预览，不影响主机） */
+function tickDemo() {
+  const t = (Date.now() - DEMO_T0) / 1000;
+  const wave = (period, phase) => 0.5 + 0.5 * Math.sin((t / period + phase) * Math.PI * 2);
+  const n = a => (Math.random() * 2 - 1) * a;
+  const clamp = v => Math.max(0, Math.round(v));
+
+  demoState.cpu  = clamp(58 + wave(23, 0.00) * 27 + n(2));
+  demoState.gpu  = clamp(60 + wave(19, 0.35) * 25 + n(2));
+  demoState.load = clamp(38 + wave(17, 0.60) * 54 + n(3));
+  demoState.fps  = clamp(24 + wave(13, 0.10) * 25 + n(4));
+  demoState.ssd  = clamp(50 + wave(29, 0.20) * 15 + n(1));
+  demoState.pwr  = clamp(150 + wave(21, 0.45) * 58 + n(6));
+  demoState.fan  = clamp(40 + wave(15, 0.80) * 26 + n(3));
+  demoState.ram  = clamp(40 + wave(31, 0.50) * 20 + n(2));
+  demoState.vram = clamp(55 + wave(27, 0.70) * 40 + n(2));
+  updatePreview();
+}
+
+/* ---------- HUD 自动重建：监视“信号色”（功耗，已禁用，不影响显示） ---------- */
+const SIGNAL_METRIC = 'pwr';
+let lastSignalColor = null;
+let lastReloadAt = 0;
+
+async function watchSignal() {
+  try {
+    const res = await fetch('/api/config', { cache: 'no-store' });
+    if (!res.ok) return;
+    const cfg = await res.json();
+    const m = cfg.metrics && cfg.metrics[SIGNAL_METRIC];
+    if (!m) return;
+    const color = (m.color || '').toUpperCase();
+    if (lastSignalColor === null) {
+      lastSignalColor = color;
+      // 首次载入强制重建一次，让初始颜色立即生效
+      await fetch('/api/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cfg)
+      });
+      return;
+    }
+    if (color !== lastSignalColor) {
+      lastSignalColor = color;
+      if (Date.now() - lastReloadAt < 2500) return;   // 防抖
+      lastReloadAt = Date.now();
+      // 用页面（web 线程）触发重建，安全
+      await fetch('/api/config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cfg)
+      });
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  bindControls(); loadConfigFromServer(); initPreviewBg();
+  setInterval(tickDemo, 3000);
+  setInterval(watchSignal, 3000);
+  tickDemo();
+});
+</script>
+</body>
+</html>
