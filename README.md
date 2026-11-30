@@ -12,6 +12,10 @@ PS5 主界面性能监控 HUD：中文界面，12 项实时数据，网页里直
 
 ![HUD 细节：绿 / 黄 / 红三档](docs/preview-detail.png)
 
+网页控制面板（`http://<主机IP>:8585`）：
+
+![网页面板](docs/webui.png)
+
 ---
 
 ## 功能
