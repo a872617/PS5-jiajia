@@ -23,16 +23,18 @@ PS5 主界面性能监控 HUD：中文界面，12 项实时数据，网页里直
 - **12 项监控**：FPS、CPU / GPU / 固态温度、CPU 负载、主频、显频、内存、显存、风扇、功耗、时间
 - **三档配色**：数值随负载实时变绿 / 黄 / 红（不重建 HUD）
 - **网页面板**：`http://<主机IP>:8585`，可改颜色、字号、条高、位置、偏移、背景、指标开关与排序
-- **显存按已用配色**：`<1G` 绿、`1G` 黄、`≥2G` 红
+- **内存 / 显存共用 16G 口径**：两行各显示「已用/16G」，颜色按两者**已用相加**判档（`≤8` 绿、`8–12` 黄、`>12` 红），两行永远同色（jj27）
 - **配置文件自动生成**：`/data` 不可写时自动改写到 `/user/data/overlay/config.ini`
 
 ## 安装
 
 1. 主机上启动加载器（监听 `9021`）；
-2. 把 [`PS5加加_v4.15.elf`](PS5加加_v4.15.elf) 发送到 `9021`；
-3. 浏览器打开 `http://<主机IP>:8585`，标题旁显示 **v4.15**。
+2. 把 [`PS5加加_v4.37_jj27.elf`](PS5加加_v4.37_jj27.elf) 发送到 `9021`（或经 PLM 的 payload 槽位加载）；
+3. 浏览器打开 `http://<主机IP>:8585`，标题旁显示 **v4.37**。
+   `v4.37` 上叠加的是 `jj27` 补丁集，版本串本身未改。
 
 > 之前注入过旧版、HUD 有重影时，先重启主机再注入。
+> 想留旧版做对照，用 PLM 新建一个独立槽位装新版，别覆盖在用的那个槽位。
 
 ## 配置
 
@@ -49,6 +51,15 @@ PS5 主界面性能监控 HUD：中文界面，12 项实时数据，网页里直
 配置文件查找顺序：`/data/overlay/config.ini` → `/data/ps5_overlay.ini` → `/user/data/overlay/config.ini`。
 已有配置文件时以文件为准，不会被默认值覆盖。
 
+## jj27 更新（最新）
+
+- **显存分母改真值**：`%.1fG/2.3G` → `%.1fG/16G`（PS5 显存与内存共用 16G 统一内存，2.3G 是错口径）
+- **合计判色**：内存、显存各自显示已用，颜色改按「内存已用 + 显存已用」判档，两行共用同一合计色
+- **边界**：`≤8G` 绿、`8G<x≤12G` 黄、`>12G` 红（按整数位比较）
+- **修掉内测版崩溃**：v24–v26 在 PIE 基址偏移下用绝对地址写全局，导致 `SceShellUI` 重启；jj27 改 RIP 相对寻址并把桩放进死方法体 `0xC63..0xCEA`，实机稳定
+
+完整说明见 [更新日志_jj27.md](更新日志_jj27.md)，技术细节见 [docs/NOTES_jj27.md](docs/NOTES_jj27.md)。
+
 ## v4.15 更新
 
 - 修复显存颜色红绿反转（原来空闲红、占用高绿）
@@ -61,8 +72,14 @@ PS5 主界面性能监控 HUD：中文界面，12 项实时数据，网页里直
 ## 校验
 
 ```
-PS5加加_v4.15.elf  935,712 字节
-md5  477ceaa43a8fe10d65eb8de89f3fcade
+PS5加加_v4.37_jj27.elf    935,712 字节
+md5  8163530a0136210d4bf131de73199696   ← 当前成品
+
+PS5加加_v4.37_base.elf    935,712 字节
+md5  2374020dc5d0a2598c0cc6a3e7ab9766   ← 打补丁的底座（v4.37 原版）
+
+PS5加加_v4.15.elf         935,712 字节
+md5  477ceaa43a8fe10d65eb8de89f3fcade   ← 历史版本
 ```
 
 ## 源码 / 实现
@@ -75,12 +92,15 @@ md5  477ceaa43a8fe10d65eb8de89f3fcade
 | [`webui/index.html`](webui/index.html) | 网页面板 v4.15 源码（含指标定义、三档阈值 `RULES`、预览渲染、配置读写），改完替换 ELF 里对应片段即可 |
 | [`tools/`](tools/) | 逆向 / 补丁脚本：内嵌 ELF 解析、带注解的反汇编、显存颜色修复、v4.15 全量构建、假值测试、预览图渲染 |
 | [`docs/NOTES_vram_color.md`](docs/NOTES_vram_color.md) | 踩坑笔记：显存颜色链路、`OverlayConfig` 字段偏移、metric type 对照、配置文件生成路径 |
+| [`tools/build_v27.py`](tools/build_v27.py) | jj27 二进制补丁脚本：分母串替换 + 四处判色重定向 + RIP 相对桩（输入 `PS5加加_v4.37_base.elf`，输出 `PS5加加_v4.37_jj27.elf`） |
+| [`docs/NOTES_jj27.md`](docs/NOTES_jj27.md) | jj27 补丁笔记：两段判色链路、整数位解析、PIE 绝对地址崩溃根因、改动面与已知限制 |
 
 构建方式：
 
 ```bash
 pip install capstone keystone-engine pyelftools pillow
-python tools/build_v1021.py          # 生成 PS5加加_v4.15.elf
+python tools/build_v1021.py          # 生成 PS5加加_v4.15.elf（历史，底座 v4.15）
+python tools/build_v27.py            # 生成 PS5加加_v4.37_jj27.elf（当前，底座 v4.37）
 python tools/build_v1021.py --inject # 直接推到主机 9021
 ```
 
